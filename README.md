@@ -31,6 +31,10 @@ hosts the reference experience's procedural **Three.js** village engine
 - **Audio** — every sound (folk percussion, nadaswaram-like calls, temple bells,
   conch, crowd, river, birds, fireworks) is synthesised in the browser with the
   Web Audio API and spatialised along the road; mute toggle + per-sound volume.
+- **Temple mantra layer** — on entering the temple, a second audio track (the
+  first 25 seconds of the *Aum Namah Shivaya* chant, looped) fades in and plays
+  alongside the unchanged village ambience; it follows the sound toggle and
+  fades out when you walk back to the road.
 - **Mobile responsive** — touch controls, adaptive resolution and quality levels.
 - **Performance** — chunked procedural geometry, instancing, LOD/visibility
   culling, adaptive pixel ratio, quality presets and a loading percentage.
@@ -61,6 +65,8 @@ public/
   three.min.js          Three.js build used by the reference engine
   village-engine.js     the procedural 3D world, controls, audio and shaders
   village-markup.html   loader, canvas and HUD markup
+  temple-mantra.js      temple-only mantra layer (mixes over the ambience)
+  temple-mantra.mp3     chant segment, 0:00-0:25, looped while inside the temple
 scripts/
   extract-reference.mjs regenerates the three extracted files from the reference
 ```

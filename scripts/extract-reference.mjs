@@ -37,7 +37,23 @@ mkdirSync(resolve(root, "lib"), { recursive: true });
 
 writeFileSync(resolve(root, "app", "reference.css"), `/* Reference stylesheet — traditional Indian festive UI, loader, HUD */\n${referenceCss}\n`);
 writeFileSync(resolve(root, "public", "village-markup.html"), bodyMarkup);
-writeFileSync(resolve(root, "public", "village-engine.js"), engine);
+// App-hosted additions (non-visual hooks only, used by public/temple-mantra.js):
+//  - window.__templeIn   engine's own "inside the sanctum" factor (0..1)
+//  - window.__templeU    temple walk parameter (>=0 while walking the temple path)
+//  - window.__sndCtx / __sndOut  the engine's shared AudioContext + master gain
+//  - Snd.ctx / Snd.out    same nodes as getters
+const ENGINE_PATCHES = [
+  ["Snd.update(dt,s,E[12],mv);shoot(s,t)", "window.__templeIn=inT;Snd.update(dt,s,E[12],mv);shoot(s,t)"],
+  ["}else inT=0;", ";window.__templeU=u}else{inT=0;window.__templeU=-1}"],
+  ["out.connect(c).connect(A.destination)}A.resume();", "out.connect(c).connect(A.destination);window.__sndCtx=A;window.__sndOut=out}A.resume();"],
+  ["get on(){return on},state:", "get ctx(){return A},get out(){return out},get on(){return on},state:"],
+];
+let patchedEngine = engine;
+for (const [src, dst] of ENGINE_PATCHES) {
+  if (patchedEngine.split(src).length !== 2) throw new Error("Engine hook target not unique/found: " + src);
+  patchedEngine = patchedEngine.replace(src, () => dst);
+}
+writeFileSync(resolve(root, "public", "village-engine.js"), patchedEngine);
 writeFileSync(
   resolve(root, "lib", "bootstrap.ts"),
   `// Reference loader bootstrap (window.__open / window.__fail).\nconst BOOTSTRAP_JS = String.raw\`${bootstrap.replace(/`/g, "\\`").replace(/\$\{/g, "\\${")}\`;\n\nexport default BOOTSTRAP_JS;\n`,

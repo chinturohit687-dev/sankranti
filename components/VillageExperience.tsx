@@ -75,10 +75,20 @@ export default function VillageExperience() {
         await loadScript("/three.min.js");
 
         try {
-          await loadScript("/village-engine.js");
+          // ?v= is a cache-buster so returning visitors pick up the updated
+          // engine (temple/audio hooks used by the mantra layer).
+          await loadScript("/village-engine.js?v=2");
         } catch (err) {
           console.error("Village engine failed to load", err);
           window.__fail?.();
+        }
+
+        // Temple mantra layer: loops 0:00-0:25 of the chant on top of the
+        // village ambience while walking through the temple.
+        try {
+          await loadScript("/temple-mantra.js?v=2");
+        } catch (err) {
+          console.warn("Temple mantra layer failed to load", err);
         }
       } catch (err) {
         console.error("Sankranti experience failed to start", err);

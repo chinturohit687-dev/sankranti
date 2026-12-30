@@ -806,13 +806,13 @@ const Snd=(()=>{const synth=()=>{const TAU=Math.PI*2,SR=24000,N=t=>Math.floor(t*
    if(d>K[2]){stop(e,t);continue}let n=live.get(e);if(!n){const b=get(e.k,e.k==='crowd'?e.n%3:0);if(!b)continue;n=voice(b,wp,air(d));n.s.loop=true;if(b.z){n.s.loopStart=b.a;n.s.loopEnd=b.z}n.s.start(0,Math.random()*b.duration);n.d=d;live.set(e,n)}
    n.g.gain.setTargetAtTime(hear(K,d)*(e.g||1)*(e.in?1:1-.8*inT),t,.09);n.f.frequency.setTargetAtTime(air(d),t,.12);place(n.p,wp);if(e.o&&dt>0){const v=clamp((d-n.d)/dt,-26,26);n.s.playbackRate.setTargetAtTime((e.rate||1)/(1+v/343),t,.15)}n.d=d}}
  function stop(e,t){const n=live.get(e);if(!n)return;live.delete(e);n.g.gain.setTargetAtTime(0,t,.12);n.s.stop(t+.8);n.s.onended=()=>n.p.disconnect()}
- function set(v){on=v;$('mus').setAttribute('aria-pressed',v);$('mus').querySelector('.w').style.display=v?'':'none';$('mus').querySelector('.x').style.display=v?'none':'';if(v){if(!A){try{A=new(window.AudioContext||window.webkitAudioContext)()}catch(e){on=false;return}out=A.createGain();const c=A.createDynamicsCompressor();c.threshold.value=-16;c.ratio.value=5;out.connect(c).connect(A.destination)}A.resume();out.gain.setTargetAtTime(1.15,A.currentTime,.4)}else if(A){out.gain.setTargetAtTime(0,A.currentTime,.12);setTimeout(()=>{if(!on)A.suspend()},700)}}
+ function set(v){on=v;$('mus').setAttribute('aria-pressed',v);$('mus').querySelector('.w').style.display=v?'':'none';$('mus').querySelector('.x').style.display=v?'none':'';if(v){if(!A){try{A=new(window.AudioContext||window.webkitAudioContext)()}catch(e){on=false;return}out=A.createGain();const c=A.createDynamicsCompressor();c.threshold.value=-16;c.ratio.value=5;out.connect(c).connect(A.destination);window.__sndCtx=A;window.__sndOut=out}A.resume();out.gain.setTargetAtTime(1.15,A.currentTime,.4)}else if(A){out.gain.setTargetAtTime(0,A.currentTime,.12);setTimeout(()=>{if(!on)A.suspend()},700)}}
  let chosen=false;$('mus').onclick=()=>{chosen=true;set(!on)};
  /* browsers only allow sound after a tap or key press, so the first one switches it on */
  for(const n of['pointerup','keydown'])addEventListener(n,e=>{if(!chosen&&!e.target.closest?.('#mus')){chosen=true;set(true)}});
  document.addEventListener('visibilitychange',()=>{if(!A||!on)return;document.hidden?A.suspend():A.resume()});
  try{indexedDB.deleteDatabase('village-song')}catch(e){}
- return{update,MAKE,norm,SR,spar:v=>{if(!on||!A)return;KIND.spar=[.75,3,46];once('spar',v,1,Math.floor(rn(0,2)),0,rn(.92,1.08))},boom:v=>{if(!on||!A)return;KIND.boom=[1.1,45,330];once('boom',v,1,Math.floor(rn(0,3)),v.distanceTo(cam.position)/343,rn(.85,1.15))},get on(){return on},state:()=>({on,live:[...live.keys()].map(e=>e.k),beds:Object.keys(bed),rec:Object.keys(rec).filter(k=>rec[k]),bad:Object.keys(bad),made:Object.keys(B).length,ctx:A&&A.state})}})();
+ return{update,MAKE,norm,SR,spar:v=>{if(!on||!A)return;KIND.spar=[.75,3,46];once('spar',v,1,Math.floor(rn(0,2)),0,rn(.92,1.08))},boom:v=>{if(!on||!A)return;KIND.boom=[1.1,45,330];once('boom',v,1,Math.floor(rn(0,3)),v.distanceTo(cam.position)/343,rn(.85,1.15))},get ctx(){return A},get out(){return out},get on(){return on},state:()=>({on,live:[...live.keys()].map(e=>e.k),beds:Object.keys(bed),rec:Object.keys(rec).filter(k=>rec[k]),bad:Object.keys(bad),made:Object.keys(B).length,ctx:A&&A.state})}})();
 
 /* ---------- camera ---------- */
 const HT=[[0,2.3],[70,2.3],[110,2.9],[235,2.5],[264,6.4],[296,3],[320,2.6],[405,2.8],[440,6.5],[485,2.8],[560,2.8],[620,7],[675,3.6],[700,3],[735,3],[770,5.8],[815,3],[905,2.7],[965,3.6],[1000,6.1]];
@@ -873,7 +873,7 @@ function frame(t,dt,g0){const ro=route(g0),s=ro.s,u=ro.u,still=redm.matches;uT.v
  /* where we stand and where we look */
  const h=key1(HT,s),es=s<950?s:950+(s-950)*.93;eye.copy(P(es,0));eye.y=roadY(s)+h+(still?0:Math.sin(s*2.1)*.035);tgt.copy(P(es+15,0));tgt.y=roadY(s+8)+h*.55+.55;let w=0,wm=0;av.set(0,0,0);for(const[a,d,y,k]of LOOK){const ds=a-s,q=smooth(34,15,ds)*smooth(-7,3,ds)*k*(a===522?1-ro.out:1);if(q>0){tv.copy(P(a,d));tv.y=y;const D=15/Math.max(6,tv.distanceTo(eye));tv.sub(eye).multiplyScalar(D).add(eye);av.addScaledVector(tv,q*q*q);w+=q*q*q;wm=Math.max(wm,q)}}if(w>0)tgt.lerp(av.multiplyScalar(1/w),Math.min(.92,wm));if(s>940)tgt.y+=smooth(940,1000,s)*3.4;
  if(!drag&&!still){const m=Math.abs(g0-lastS)*(u>=0||ro.r>=0?.018:.035);yaw*=Math.max(0,1-m);pit*=Math.max(0,1-m)}lastS=g0;
- if(ro.r>=0){ringWay(ro.r);const e=smooth(0,30,ro.r)*(1-smooth(200,230,ro.r));eye.lerp(wEye,e);tgt.lerp(wTgt,e)}if(u>=0){way(u);const e=smooth(0,30,u)*(1-smooth(560,600,u));eye.lerp(wEye,e);tgt.lerp(wTgt,e)}else inT=0;
+ if(ro.r>=0){ringWay(ro.r);const e=smooth(0,30,ro.r)*(1-smooth(200,230,ro.r));eye.lerp(wEye,e);tgt.lerp(wTgt,e)}if(u>=0){way(u);const e=smooth(0,30,u)*(1-smooth(560,600,u));eye.lerp(wEye,e);tgt.lerp(wTgt,e);window.__templeU=u}else{inT=0;window.__templeU=-1}
  hemi.intensity*=lerp(1,.2,inT);const near5=smooth(110,60,Math.abs(s-522));
  cam.position.copy(eye);cam.lookAt(tgt);cam.rotateOnWorldAxis(Yax,yaw);cam.rotateX(pit);
  if(F.k>.001||F.on)freeCam(dt,still);
@@ -890,7 +890,7 @@ function frame(t,dt,g0){const ro=route(g0),s=ro.s,u=ro.u,still=redm.matches;uT.v
  {const a=pg.attributes.position,wr=(v,m)=>((v%m)+m)%m;for(let i=0;i<PN;i++){const q=pd[i],ny=night>.4;a.setXYZ(i,eye.x-15+wr(q[0]+Math.sin(t*.7+q[3])*1.2+t*.5-eye.x,30),ny?.4+q[1]*.35+Math.sin(t+q[3])*.4:wr(q[1]-t*.35,9),eye.z-15+wr(q[2]+Math.cos(t*.6+q[3])-eye.z,30))}a.needsUpdate=true;petM.color.set(night>.4?'#ffe08a':'#ffa62e');petM.opacity=(night>.4?.55+.4*Math.sin(t*3):.9)*(1-inT);pet.visible=inT<.9;petM.size=night>.4?.1:.14}
  stP.visible=Math.abs(290-s)<90;if(stP.visible){const a=stG.attributes.position;steam.forEach(([v,,o],i)=>{for(let k=0;k<8;k++){const q=(k/8+o+t*.14)%1;a.setXYZ(i*8+k,v.x+Math.sin(q*5+k)*.3*q,1.5+q*3,v.z+Math.cos(q*4+k)*.3*q)}});a.needsUpdate=true}
  flocks.forEach((m,i)=>{const day=night<.75;m.visible=day;if(!day)return;const a=t*(.05+.015*i)+i*2.1+s*.004,r=46+i*18;m.position.set(eye.x+Math.cos(a)*r,15+i*5+Math.sin(t*.4+i)*2,eye.z+Math.sin(a)*r-20);m.rotation.y=-a});
- mv=lerp(mv,dt>0?eye.distanceTo(pe)/dt:0,.15);pe.copy(eye);Snd.update(dt,s,E[12],mv);shoot(s,t)}
+ mv=lerp(mv,dt>0?eye.distanceTo(pe)/dt:0,.15);pe.copy(eye);window.__templeIn=inT;Snd.update(dt,s,E[12],mv);shoot(s,t)}
 let mv=0,ls2=0;
 const Yax=V(0,1,0),tcol=C('#000');let lastS=0,last=0,slow=16,was=0,tuned=0,born=0,rose=0,cap=0,tick=0;function setLevel(){try{if(!crisp)localStorage.setItem('village-quality',lvl)}catch(e){}const q=lvl>1&&!crisp?1024:2048;if(sun.shadow.mapSize.x!==q){sun.shadow.mapSize.set(q,q);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}size()}
 function frameSetup(){env(0);lant.intensity=lan2.intensity=fireL.intensity=1}
