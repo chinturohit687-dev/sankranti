@@ -1,0 +1,7 @@
+@import "tailwindcss";
+
+/*
+ * Tailwind utilities are available to any React UI added around the experience.
+ * The reference experience itself is styled by ./reference.css, imported after
+ * this file in app/layout.tsx.
+ */
